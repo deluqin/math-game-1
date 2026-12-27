@@ -212,6 +212,7 @@
             <option value="multiplication">Multiplication</option>
             <option value="division">Division</option>
             <option value="fractions">Fractions</option>
+            <option value="measurement">Measurement</option>
           </select>
         </div>
         <div class="field">
@@ -419,13 +420,37 @@
       const difficulty = document.getElementById("difficulty").value;
       const max = difficulty === "easy" ? 10 : difficulty === "medium" ? 25 : 100;
       const operation = selected === "mixed"
-        ? ["addition", "subtraction", "multiplication", "division", "fractions"][randomInt(0, 4)]
+        ? ["addition", "subtraction", "multiplication", "division", "fractions", "measurement"][randomInt(0, 5)]
         : selected;
       let left;
       let right;
       let symbol;
 
-      if (operation === "fractions") {
+      if (operation === "measurement") {
+        const conversions = [
+          { larger: "m", smaller: "cm", factor: 100 },
+          { larger: "cm", smaller: "mm", factor: 10 },
+          { larger: "km", smaller: "m", factor: 1000 },
+          { larger: "kg", smaller: "g", factor: 1000 },
+          { larger: "lb", smaller: "oz", factor: 16 },
+          { larger: "L", smaller: "mL", factor: 1000 },
+          { larger: "gal", smaller: "qt", factor: 4 },
+          { larger: "hr", smaller: "min", factor: 60 },
+          { larger: "day", smaller: "hr", factor: 24 }
+        ];
+        const conversion = conversions[randomInt(0, conversions.length - 1)];
+        if (Math.random() < 0.5) {
+          left = randomInt(1, max);
+          currentAnswer = left * conversion.factor;
+          currentAnswerDisplay = `${currentAnswer} ${conversion.smaller}`;
+          document.getElementById("question").textContent = `${left} ${conversion.larger} = ? ${conversion.smaller}`;
+        } else {
+          currentAnswer = randomInt(1, max);
+          left = currentAnswer * conversion.factor;
+          currentAnswerDisplay = `${currentAnswer} ${conversion.larger}`;
+          document.getElementById("question").textContent = `${left} ${conversion.smaller} = ? ${conversion.larger}`;
+        }
+      } else if (operation === "fractions") {
         const denominator = randomInt(3, difficulty === "hard" ? 16 : 10);
         left = randomInt(1, denominator - 1);
         right = randomInt(1, denominator - left);
@@ -458,7 +483,7 @@
         symbol = "÷";
       }
 
-      if (operation !== "fractions") {
+      if (operation !== "fractions" && operation !== "measurement") {
         currentAnswerDisplay = String(currentAnswer);
         document.getElementById("question").textContent = `${left} ${symbol} ${right} = ?`;
       }
