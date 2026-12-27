@@ -137,7 +137,8 @@
       font-weight: 750;
     }
     .pet-choice[aria-pressed="true"] { border-color: var(--purple); background: var(--lavender); }
-    .pet-emoji { display: block; margin-bottom: 7px; font-size: 2rem; }
+    .pet-picture { display: block; width: 84px; height: 84px; }
+    .pet-choice .pet-picture { margin: 0 auto 7px; }
     .pet-panel {
       display: flex;
       align-items: center;
@@ -148,7 +149,9 @@
       border-radius: 15px;
       background: #f4fbf8;
     }
-    .pet-details { min-width: 0; }
+    .pet-details { display: flex; flex: 1; min-width: 0; align-items: center; gap: 11px; }
+    .pet-details > div:last-child { flex: 1; min-width: 0; }
+    .pet-art .pet-picture { width: 72px; height: 72px; }
     .pet-name { margin: 0; font-weight: 800; }
     .pet-inventory { margin: 3px 0 0; color: var(--muted); font-size: .78rem; }
     .secondary {
@@ -205,6 +208,9 @@
     @media (max-width: 420px) {
       body { padding: 18px 12px; }
       .card { padding: 23px 19px; border-radius: 20px; }
+      .pet-panel { flex-wrap: wrap; }
+      .pet-details { flex-basis: 100%; }
+      #shop-toggle { margin-left: auto; }
       .settings { gap: 9px; }
       .answer-form { gap: 8px; }
       .answer-form .primary { min-width: 96px; padding-inline: 12px; }
@@ -244,10 +250,66 @@
       <h2 id="pet-title">Choose your pet</h2>
       <p class="subtext">Pick a pet to care for. You can earn coins by solving math questions and spend them in the pet shop.</p>
       <div class="pet-options" id="pet-options">
-        <button class="pet-choice" type="button" data-pet="cat" aria-pressed="false"><span class="pet-emoji" aria-hidden="true">🐱</span>Cat</button>
-        <button class="pet-choice" type="button" data-pet="dog" aria-pressed="false"><span class="pet-emoji" aria-hidden="true">🐶</span>Dog</button>
-        <button class="pet-choice" type="button" data-pet="rabbit" aria-pressed="false"><span class="pet-emoji" aria-hidden="true">🐰</span>Rabbit</button>
-        <button class="pet-choice" type="button" data-pet="turtle" aria-pressed="false"><span class="pet-emoji" aria-hidden="true">🐢</span>Turtle</button>
+        <button class="pet-choice" type="button" data-pet="cat" aria-pressed="false">
+          <svg class="pet-picture" viewBox="0 0 128 128" aria-hidden="true">
+            <ellipse cx="64" cy="115" rx="40" ry="8" fill="#eee7df"/>
+            <path d="M33 48 29 15q-1-7 5-3l27 25M95 48l4-33q1-7-5-3L67 40" fill="#f4a34d" stroke="#74442f" stroke-width="3" stroke-linejoin="round"/>
+            <path d="m38 34-2-12 14 13m40-1 2-12-14 13" fill="#ee8290"/>
+            <ellipse cx="64" cy="91" rx="34" ry="25" fill="#f4a34d" stroke="#74442f" stroke-width="3"/>
+            <path d="M45 101q-2 13 8 13h5v-15m25 0v15h5q10 0 8-13" fill="#f4a34d" stroke="#74442f" stroke-width="3" stroke-linejoin="round"/>
+            <circle cx="64" cy="58" r="35" fill="#ffb85c" stroke="#74442f" stroke-width="3"/>
+            <path d="M47 58q7-9 14 0m6 0q7-9 14 0" fill="none" stroke="#4a3440" stroke-width="4" stroke-linecap="round"/>
+            <path d="m60 69 4 4 4-4q-4-5-8 0m4 4q-1 7-7 7m7-7q1 7 7 7" fill="#e87885" stroke="#74442f" stroke-width="2" stroke-linejoin="round"/>
+            <path d="m47 72-17-3m17 8-18 3m51-8 17-3m-17 8 18 3" fill="none" stroke="#74442f" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="49" cy="69" r="4" fill="#ef8790" opacity=".65"/><circle cx="79" cy="69" r="4" fill="#ef8790" opacity=".65"/>
+          </svg>
+          Cat
+        </button>
+        <button class="pet-choice" type="button" data-pet="dog" aria-pressed="false">
+          <svg class="pet-picture" viewBox="0 0 128 128" aria-hidden="true">
+            <ellipse cx="64" cy="115" rx="40" ry="8" fill="#eee7df"/>
+            <ellipse cx="64" cy="91" rx="34" ry="25" fill="#d99b62" stroke="#70462f" stroke-width="3"/>
+            <path d="M46 101q-2 13 8 13h5v-15m25 0v15h5q10 0 8-13" fill="#d99b62" stroke="#70462f" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M36 43q-14-18-22-5-8 16 9 39 10 13 21 2m48-36q14-18 22-5 8 16-9 39-10 13-21 2" fill="#9f603d" stroke="#70462f" stroke-width="3" stroke-linejoin="round"/>
+            <circle cx="64" cy="58" r="35" fill="#f1c58f" stroke="#70462f" stroke-width="3"/>
+            <path d="M47 57q6-8 12 0m10 0q6-8 12 0" fill="none" stroke="#49343a" stroke-width="4" stroke-linecap="round"/>
+            <ellipse cx="64" cy="72" rx="17" ry="13" fill="#fff0d7"/>
+            <ellipse cx="64" cy="67" rx="6" ry="4" fill="#49343a"/>
+            <path d="M64 71v6q-5 5-9 0m9 0q5 5 9 0" fill="none" stroke="#70462f" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="47" cy="70" r="4" fill="#e99b8d" opacity=".7"/><circle cx="81" cy="70" r="4" fill="#e99b8d" opacity=".7"/>
+          </svg>
+          Dog
+        </button>
+        <button class="pet-choice" type="button" data-pet="rabbit" aria-pressed="false">
+          <svg class="pet-picture" viewBox="0 0 128 128" aria-hidden="true">
+            <ellipse cx="64" cy="115" rx="40" ry="8" fill="#eee7df"/>
+            <ellipse cx="64" cy="94" rx="31" ry="23" fill="#f6f0e8" stroke="#75605b" stroke-width="3"/>
+            <path d="M49 107q-2 8 7 8h8v-17m14 0v17h8q9 0 7-8" fill="#f6f0e8" stroke="#75605b" stroke-width="3" stroke-linejoin="round"/>
+            <ellipse cx="48" cy="33" rx="13" ry="30" transform="rotate(-13 48 33)" fill="#f6f0e8" stroke="#75605b" stroke-width="3"/>
+            <ellipse cx="80" cy="33" rx="13" ry="30" transform="rotate(13 80 33)" fill="#f6f0e8" stroke="#75605b" stroke-width="3"/>
+            <ellipse cx="48" cy="34" rx="6" ry="19" transform="rotate(-13 48 34)" fill="#ef9ba6"/>
+            <ellipse cx="80" cy="34" rx="6" ry="19" transform="rotate(13 80 34)" fill="#ef9ba6"/>
+            <circle cx="64" cy="62" r="34" fill="#fffaf3" stroke="#75605b" stroke-width="3"/>
+            <ellipse cx="51" cy="62" rx="3" ry="5" fill="#49343a"/><ellipse cx="77" cy="62" rx="3" ry="5" fill="#49343a"/>
+            <path d="m60 73 4 4 4-4q-4-5-8 0m4 4q-1 6-6 6m6-6q1 6 6 6" fill="#ef9ba6" stroke="#75605b" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="47" cy="73" r="4" fill="#ef9ba6" opacity=".55"/><circle cx="81" cy="73" r="4" fill="#ef9ba6" opacity=".55"/>
+          </svg>
+          Rabbit
+        </button>
+        <button class="pet-choice" type="button" data-pet="turtle" aria-pressed="false">
+          <svg class="pet-picture" viewBox="0 0 128 128" aria-hidden="true">
+            <ellipse cx="64" cy="115" rx="40" ry="8" fill="#eee7df"/>
+            <path d="M37 88 28 99m63-11 9 11M48 99l-4 12m36-12 4 12" fill="none" stroke="#57966d" stroke-width="13" stroke-linecap="round"/>
+            <ellipse cx="62" cy="78" rx="37" ry="25" fill="#68a978" stroke="#3b6d50" stroke-width="3"/>
+            <path d="M37 77q4-19 25-20 22 1 26 20-5 18-26 20-20-1-25-20Z" fill="#e2a84f" stroke="#815d35" stroke-width="3"/>
+            <path d="M62 58v39m-24-21h49m-37-16 11 16 13-16m-36 20 12 16 12-16 12 16" fill="none" stroke="#815d35" stroke-width="2"/>
+            <circle cx="101" cy="72" r="18" fill="#8bc889" stroke="#3b6d50" stroke-width="3"/>
+            <circle cx="106" cy="68" r="2.5" fill="#34433d"/>
+            <path d="M107 79q-6 5-12 0" fill="none" stroke="#3b6d50" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="94" cy="79" r="3" fill="#ef9ba6" opacity=".65"/>
+          </svg>
+          Turtle
+        </button>
       </div>
       <p class="message" id="pet-message" role="status" aria-live="polite"></p>
       <button class="primary full" id="choose-pet" type="button" disabled>Choose this pet</button>
@@ -261,8 +323,11 @@
 
       <div class="pet-panel">
         <div class="pet-details">
-          <p class="pet-name" id="pet-name"></p>
-          <p class="pet-inventory" id="pet-inventory"></p>
+          <div class="pet-art" id="pet-art" aria-hidden="true"></div>
+          <div>
+            <p class="pet-name" id="pet-name"></p>
+            <p class="pet-inventory" id="pet-inventory"></p>
+          </div>
         </div>
         <button class="secondary" id="shop-toggle" type="button" aria-expanded="false" aria-controls="shop-panel">🛍 Pet shop</button>
       </div>
@@ -344,10 +409,10 @@
     const shopItemsElement = document.getElementById("shop-items");
     const shopFeedback = document.getElementById("shop-feedback");
     const pets = {
-      cat: { name: "Cat", emoji: "🐱" },
-      dog: { name: "Dog", emoji: "🐶" },
-      rabbit: { name: "Rabbit", emoji: "🐰" },
-      turtle: { name: "Turtle", emoji: "🐢" }
+      cat: { name: "Cat" },
+      dog: { name: "Dog" },
+      rabbit: { name: "Rabbit" },
+      turtle: { name: "Turtle" }
     };
     const shopItems = [
       { id: "treat", name: "Crunchy treat 🦴", cost: 5 },
@@ -550,7 +615,13 @@
 
     function updatePetPanel(account) {
       const pet = pets[account.pet];
-      document.getElementById("pet-name").textContent = `${pet.emoji} Your ${pet.name}`;
+      const petChoice = Array.from(document.querySelectorAll(".pet-choice"))
+        .find(button => button.dataset.pet === account.pet);
+      if (!petChoice) throw new Error("The selected pet picture could not be found.");
+      document.getElementById("pet-art").replaceChildren(
+        petChoice.querySelector("svg").cloneNode(true)
+      );
+      document.getElementById("pet-name").textContent = `Your ${pet.name}`;
       const ownedItems = shopItems
         .filter(item => Number(account.inventory[item.id]) > 0)
         .map(item => `${item.name.split(" ")[0]} ×${account.inventory[item.id]}`);
