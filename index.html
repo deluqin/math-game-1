@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f6ff">
+  <title>Number Nook — Math Game</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #202447;
+      --muted: #747a9a;
+      --purple: #6957e8;
+      --purple-dark: #5342cf;
+      --lavender: #eeebff;
+      --paper: #fff;
+      --line: #e8e9f2;
+      --green: #16845d;
+      --red: #c14f5c;
+      font-family: ui-rounded, "Avenir Next", Avenir, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 28px 18px;
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 12% 12%, #e9e5ff 0, transparent 34%),
+        radial-gradient(ellipse at 90% 88%, #e2f5f0 0, transparent 32%),
+        #f7f8fc;
+    }
+
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+
+    .app { width: min(100%, 510px); }
+    .brand { margin: 0 0 18px; text-align: center; }
+    .brand-mark { font-size: 2rem; line-height: 1; }
+    .brand h1 { margin: 8px 0 3px; font-size: 1.55rem; letter-spacing: -.04em; }
+    .brand p { margin: 0; color: var(--muted); font-size: .92rem; }
+
+    .card {
+      overflow: hidden;
+      padding: 30px;
+      border: 1px solid rgba(220, 222, 237, .8);
+      border-radius: 24px;
+      background: var(--paper);
+      box-shadow: 0 20px 60px rgba(43, 45, 94, .09);
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--purple);
+      font-size: .72rem;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    h2 { margin: 0 0 8px; font-size: 1.55rem; letter-spacing: -.04em; }
+    .subtext { margin: 0 0 22px; color: var(--muted); line-height: 1.5; }
+    .field { margin: 0 0 15px; }
+    label { display: block; margin: 0 0 7px; font-size: .88rem; font-weight: 700; }
+
+    input, select {
+      width: 100%;
+      min-height: 48px;
+      padding: 11px 13px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      outline: none;
+      color: var(--ink);
+      background: #fff;
+      transition: border-color .15s, box-shadow .15s;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--purple);
+      box-shadow: 0 0 0 3px rgba(105, 87, 232, .14);
+    }
+
+    .primary, .secondary, .link-button {
+      border: 0;
+      border-radius: 12px;
+      font-weight: 750;
+      transition: transform .15s, background .15s;
+    }
+
+    .primary {
+      min-height: 49px;
+      padding: 12px 18px;
+      color: #fff;
+      background: var(--purple);
+    }
+
+    .primary:hover { background: var(--purple-dark); transform: translateY(-1px); }
+    .primary:disabled { cursor: default; opacity: .55; transform: none; }
+    .full { width: 100%; margin-top: 5px; }
+    .link-button { padding: 7px 3px; color: var(--purple); background: transparent; }
+    .link-button:hover { color: var(--purple-dark); text-decoration: underline; }
+    .auth-switch { margin: 18px 0 0; text-align: center; color: var(--muted); font-size: .9rem; }
+    .notice { margin: 16px 0 0; color: var(--muted); font-size: .78rem; line-height: 1.5; }
+
+    .message {
+      min-height: 22px;
+      margin: 12px 0 0;
+      font-size: .88rem;
+      font-weight: 650;
+    }
+    .message.error { color: var(--red); }
+    .message.success { color: var(--green); }
+
+    .game-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .welcome { margin: 0; font-size: .93rem; font-weight: 750; }
+    .welcome span { color: var(--purple); }
+    .signout { font-size: .84rem; }
+    .settings { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+    .settings .field { margin: 0; }
+    .settings label { font-size: .79rem; }
+    .settings select { min-height: 44px; padding: 9px 11px; }
+
+    .score-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 9px; margin: 18px 0; }
+    .stat {
+      padding: 11px 8px;
+      border: 1px solid #eeedf8;
+      border-radius: 14px;
+      text-align: center;
+      background: #faf9ff;
+    }
+    .stat strong { display: block; font-size: 1.18rem; }
+    .stat span { color: var(--muted); font-size: .72rem; }
+
+    .question-box {
+      padding: 25px 16px 21px;
+      border-radius: 18px;
+      text-align: center;
+      background: var(--lavender);
+    }
+    .question-label { margin: 0 0 8px; color: var(--muted); font-size: .83rem; }
+    .question { margin: 0; font-size: clamp(2rem, 9vw, 3.2rem); font-weight: 850; letter-spacing: -.055em; }
+    .answer-form { display: flex; gap: 10px; margin-top: 17px; }
+    .answer-form input { min-width: 0; text-align: center; font-size: 1.1rem; }
+    .answer-form .primary { min-width: 112px; }
+    .feedback { min-height: 23px; margin: 12px 0 0; text-align: center; font-size: .91rem; font-weight: 700; }
+    .feedback.good { color: var(--green); }
+    .feedback.try-again { color: var(--red); }
+    .next-button { display: block; margin: 3px auto 0; }
+    .hidden { display: none !important; }
+
+    @media (max-width: 420px) {
+      body { padding: 18px 12px; }
+      .card { padding: 23px 19px; border-radius: 20px; }
+      .settings { gap: 9px; }
+      .answer-form { gap: 8px; }
+      .answer-form .primary { min-width: 96px; padding-inline: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="brand">
+      <div class="brand-mark" aria-hidden="true">🧠✨</div>
+      <h1>Number Nook</h1>
+      <p>A little practice, a lot of brain power.</p>
+    </header>
+
+    <section class="card" id="auth-screen" aria-labelledby="auth-title">
+      <p class="eyebrow">Your own math corner</p>
+      <h2 id="auth-title">Welcome back!</h2>
+      <p class="subtext" id="auth-subtext">Sign in to play and keep track of your best score.</p>
+      <form id="auth-form">
+        <div class="field">
+          <label for="username">Username</label>
+          <input id="username" name="username" autocomplete="username" required maxlength="24" placeholder="Choose a username">
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required minlength="4" maxlength="100" placeholder="At least 4 characters">
+        </div>
+        <button class="primary full" id="auth-submit" type="submit">Sign in</button>
+      </form>
+      <p class="message" id="auth-message" role="status" aria-live="polite"></p>
+      <p class="auth-switch"><span id="auth-switch-text">New around here?</span> <button class="link-button" id="auth-switch" type="button">Create an account</button></p>
+      <p class="notice">This demo keeps your account on this device only. Don’t use a password you use anywhere else.</p>
+    </section>
+
+    <section class="card hidden" id="game-screen" aria-label="Math game">
+      <div class="game-top">
+        <p class="welcome">Hi, <span id="player-name"></span>! Ready to play?</p>
+        <button class="link-button signout" id="signout" type="button">Sign out</button>
+      </div>
+
+      <div class="settings">
+        <div class="field">
+          <label for="operation">Question type</label>
+          <select id="operation">
+            <option value="mixed">Surprise me!</option>
+            <option value="addition">Addition</option>
+            <option value="subtraction">Subtraction</option>
+            <option value="multiplication">Multiplication</option>
+            <option value="division">Division</option>
+            <option value="fractions">Fractions</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="difficulty">Difficulty</label>
+          <select id="difficulty">
+            <option value="easy">Easy</option>
+            <option value="medium">Medium</option>
+            <option value="hard">Hard</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="score-row" aria-label="Game stats">
+        <div class="stat"><strong id="score">0</strong><span>Points</span></div>
+        <div class="stat"><strong id="streak">0</strong><span>Streak 🔥</span></div>
+        <div class="stat"><strong id="best-score">0</strong><span>Best score</span></div>
+      </div>
+
+      <div class="question-box">
+        <p class="question-label">Solve this one</p>
+        <p class="question" id="question" aria-live="polite"></p>
+      </div>
+      <form class="answer-form" id="answer-form">
+        <label class="hidden" for="answer">Your answer</label>
+        <input id="answer" name="answer" inputmode="decimal" autocomplete="off" placeholder="Your answer" required>
+        <button class="primary" id="check-answer" type="submit">Check it!</button>
+      </form>
+      <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
+      <button class="link-button next-button hidden" id="next-question" type="button">Next question →</button>
+    </section>
+  </main>
+
+  <script>
+    "use strict";
+
+    const STORAGE_KEY = "numberNookAccounts";
+    const authScreen = document.getElementById("auth-screen");
+    const gameScreen = document.getElementById("game-screen");
+    const authForm = document.getElementById("auth-form");
+    const authMessage = document.getElementById("auth-message");
+    const authTitle = document.getElementById("auth-title");
+    const authSubtext = document.getElementById("auth-subtext");
+    const authSubmit = document.getElementById("auth-submit");
+    const authSwitch = document.getElementById("auth-switch");
+    const authSwitchText = document.getElementById("auth-switch-text");
+    const usernameInput = document.getElementById("username");
+    const passwordInput = document.getElementById("password");
+    const answerInput = document.getElementById("answer");
+    const answerForm = document.getElementById("answer-form");
+    const feedback = document.getElementById("feedback");
+    const nextButton = document.getElementById("next-question");
+    let creatingAccount = false;
+    let activeUsername = "";
+    let score = 0;
+    let streak = 0;
+    let currentAnswer = 0;
+    let currentAnswerDisplay = "";
+    let answered = false;
+
+    function loadAccounts() {
+      try {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        const accounts = stored ? JSON.parse(stored) : {};
+        if (!accounts || typeof accounts !== "object" || Array.isArray(accounts)) {
+          throw new Error("Saved account data has an invalid format.");
+        }
+        return accounts;
+      } catch (error) {
+        throw new Error("Could not read saved accounts from this browser.", { cause: error });
+      }
+    }
+
+    function saveAccounts(accounts) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(accounts));
+      } catch (error) {
+        throw new Error("Could not save account data in this browser.", { cause: error });
+      }
+    }
+
+    function toHex(buffer) {
+      return Array.from(new Uint8Array(buffer), byte => byte.toString(16).padStart(2, "0")).join("");
+    }
+
+    async function hashPassword(password, salt) {
+      if (!globalThis.crypto?.subtle) {
+        throw new Error("Password protection is not available in this browser. Try opening this page in a modern browser.");
+      }
+      const encoder = new TextEncoder();
+      const key = await crypto.subtle.importKey("raw", encoder.encode(password), "PBKDF2", false, ["deriveBits"]);
+      const bits = await crypto.subtle.deriveBits({
+        name: "PBKDF2",
+        salt: encoder.encode(salt),
+        iterations: 150000,
+        hash: "SHA-256"
+      }, key, 256);
+      return toHex(bits);
+    }
+
+    function setAuthMessage(text, kind = "") {
+      authMessage.textContent = text;
+      authMessage.className = `message ${kind}`;
+    }
+
+    authSwitch.addEventListener("click", () => {
+      creatingAccount = !creatingAccount;
+      authTitle.textContent = creatingAccount ? "Create your account" : "Welcome back!";
+      authSubtext.textContent = creatingAccount
+        ? "Pick a username and password to start your math adventure."
+        : "Sign in to play and keep track of your best score.";
+      authSubmit.textContent = creatingAccount ? "Create account" : "Sign in";
+      authSwitchText.textContent = creatingAccount ? "Already have an account?" : "New around here?";
+      authSwitch.textContent = creatingAccount ? "Sign in" : "Create an account";
+      passwordInput.autocomplete = creatingAccount ? "new-password" : "current-password";
+      setAuthMessage("");
+    });
+
+    authForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      const username = usernameInput.value.trim();
+      const password = passwordInput.value;
+      if (!username || password.length < 4) {
+        setAuthMessage("Enter a username and a password with at least 4 characters.", "error");
+        return;
+      }
+      authSubmit.disabled = true;
+      setAuthMessage(creatingAccount ? "Creating your account…" : "Signing in…");
+      try {
+        const accounts = loadAccounts();
+        const key = username.toLowerCase();
+        if (creatingAccount) {
+          if (accounts[key]) {
+            setAuthMessage("That username is already taken on this device.", "error");
+            return;
+          }
+          const saltBytes = crypto.getRandomValues(new Uint8Array(16));
+          const salt = toHex(saltBytes);
+          accounts[key] = {
+            username,
+            salt,
+            passwordHash: await hashPassword(password, salt),
+            bestScore: 0
+          };
+          saveAccounts(accounts);
+        } else {
+          const account = accounts[key];
+          if (!account || typeof account.salt !== "string" || typeof account.passwordHash !== "string") {
+            setAuthMessage("Username or password isn’t right.", "error");
+            return;
+          }
+          const hash = await hashPassword(password, account.salt);
+          if (hash !== account.passwordHash) {
+            setAuthMessage("Username or password isn’t right.", "error");
+            return;
+          }
+        }
+        enterGame(username);
+        passwordInput.value = "";
+      } catch (error) {
+        setAuthMessage(error.message || "Something went wrong. Please try again.", "error");
+      } finally {
+        authSubmit.disabled = false;
+      }
+    });
+
+    function enterGame(username) {
+      activeUsername = username.toLowerCase();
+      const accounts = loadAccounts();
+      const account = accounts[activeUsername];
+      creatingAccount = false;
+      authTitle.textContent = "Welcome back!";
+      authSubtext.textContent = "Sign in to play and keep track of your best score.";
+      authSubmit.textContent = "Sign in";
+      authSwitchText.textContent = "New around here?";
+      authSwitch.textContent = "Create an account";
+      passwordInput.autocomplete = "current-password";
+      document.getElementById("player-name").textContent = account.username;
+      document.getElementById("best-score").textContent = String(account.bestScore || 0);
+      score = 0;
+      streak = 0;
+      updateStats();
+      authScreen.classList.add("hidden");
+      gameScreen.classList.remove("hidden");
+      newQuestion();
+    }
+
+    document.getElementById("signout").addEventListener("click", () => {
+      gameScreen.classList.add("hidden");
+      authScreen.classList.remove("hidden");
+      authForm.reset();
+      setAuthMessage("");
+    });
+
+    function randomInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function greatestCommonDivisor(a, b) {
+      while (b !== 0) [a, b] = [b, a % b];
+      return a;
+    }
+
+    function newQuestion() {
+      const selected = document.getElementById("operation").value;
+      const difficulty = document.getElementById("difficulty").value;
+      const max = difficulty === "easy" ? 10 : difficulty === "medium" ? 25 : 100;
+      const operation = selected === "mixed"
+        ? ["addition", "subtraction", "multiplication", "division", "fractions"][randomInt(0, 4)]
+        : selected;
+      let left;
+      let right;
+      let symbol;
+
+      if (operation === "fractions") {
+        const denominator = randomInt(3, difficulty === "hard" ? 16 : 10);
+        left = randomInt(1, denominator - 1);
+        right = randomInt(1, denominator - left);
+        currentAnswer = (left + right) / denominator;
+        const divisor = greatestCommonDivisor(left + right, denominator);
+        currentAnswerDisplay = `${(left + right) / divisor}/${denominator / divisor}`;
+        symbol = "+";
+        document.getElementById("question").textContent = `${left}/${denominator} + ${right}/${denominator} = ?`;
+      } else if (operation === "addition") {
+        left = randomInt(1, max);
+        right = randomInt(1, max);
+        currentAnswer = left + right;
+        symbol = "+";
+      } else if (operation === "subtraction") {
+        left = randomInt(1, max);
+        right = randomInt(1, max);
+        if (right > left) [left, right] = [right, left];
+        currentAnswer = left - right;
+        symbol = "−";
+      } else if (operation === "multiplication") {
+        const factorMax = difficulty === "easy" ? 10 : difficulty === "medium" ? 15 : 25;
+        left = randomInt(2, factorMax);
+        right = randomInt(2, factorMax);
+        currentAnswer = left * right;
+        symbol = "×";
+      } else {
+        right = randomInt(2, difficulty === "hard" ? 20 : 12);
+        currentAnswer = randomInt(2, max);
+        left = currentAnswer * right;
+        symbol = "÷";
+      }
+
+      if (operation !== "fractions") {
+        currentAnswerDisplay = String(currentAnswer);
+        document.getElementById("question").textContent = `${left} ${symbol} ${right} = ?`;
+      }
+      answered = false;
+      answerInput.value = "";
+      answerInput.disabled = false;
+      document.getElementById("check-answer").disabled = false;
+      feedback.textContent = "";
+      feedback.className = "feedback";
+      nextButton.classList.add("hidden");
+      answerInput.focus();
+    }
+
+    function parseAnswer(value) {
+      const input = value.trim();
+      const fraction = input.match(/^(-?\d+)\s*\/\s*(-?\d+)$/);
+      if (fraction) {
+        const denominator = Number(fraction[2]);
+        return denominator === 0 ? NaN : Number(fraction[1]) / denominator;
+      }
+      return input === "" ? NaN : Number(input);
+    }
+
+    function updateStats() {
+      document.getElementById("score").textContent = String(score);
+      document.getElementById("streak").textContent = String(streak);
+    }
+
+    answerForm.addEventListener("submit", event => {
+      event.preventDefault();
+      if (answered) return;
+      const guess = parseAnswer(answerInput.value);
+      if (!Number.isFinite(guess)) {
+        feedback.textContent = "Type a number (fractions like 3/4 work too).";
+        feedback.className = "feedback try-again";
+        answerInput.focus();
+        return;
+      }
+      answered = true;
+      answerInput.disabled = true;
+      document.getElementById("check-answer").disabled = true;
+      if (Math.abs(guess - currentAnswer) < 0.000001) {
+        score += 10;
+        streak += 1;
+        feedback.textContent = streak > 1 ? `That’s right! ${streak} in a row! 🎉` : "That’s right! Great job! 🎉";
+        feedback.className = "feedback good";
+        try {
+          const accounts = loadAccounts();
+          const account = accounts[activeUsername];
+          if (account && score > (account.bestScore || 0)) {
+            account.bestScore = score;
+            saveAccounts(accounts);
+            document.getElementById("best-score").textContent = String(score);
+          }
+        } catch (error) {
+          feedback.textContent += " Your score couldn’t be saved.";
+          console.error(error);
+        }
+      } else {
+        streak = 0;
+        feedback.textContent = `Not quite — the answer is ${currentAnswerDisplay}. Keep going!`;
+        feedback.className = "feedback try-again";
+      }
+      updateStats();
+      nextButton.classList.remove("hidden");
+      nextButton.focus();
+    });
+
+    nextButton.addEventListener("click", newQuestion);
+    document.getElementById("operation").addEventListener("change", newQuestion);
+    document.getElementById("difficulty").addEventListener("change", newQuestion);
+  </script>
+</body>
+</html>
