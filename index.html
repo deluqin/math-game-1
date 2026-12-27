@@ -126,12 +126,55 @@
     .welcome { margin: 0; font-size: .93rem; font-weight: 750; }
     .welcome span { color: var(--purple); }
     .signout { font-size: .84rem; }
+    .pet-options { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 22px 0; }
+    .pet-choice {
+      min-height: 112px;
+      padding: 15px;
+      border: 2px solid var(--line);
+      border-radius: 16px;
+      color: var(--ink);
+      background: #fff;
+      font-weight: 750;
+    }
+    .pet-choice[aria-pressed="true"] { border-color: var(--purple); background: var(--lavender); }
+    .pet-emoji { display: block; margin-bottom: 7px; font-size: 2rem; }
+    .pet-panel {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 0 0 18px;
+      padding: 12px 14px;
+      border-radius: 15px;
+      background: #f4fbf8;
+    }
+    .pet-details { min-width: 0; }
+    .pet-name { margin: 0; font-weight: 800; }
+    .pet-inventory { margin: 3px 0 0; color: var(--muted); font-size: .78rem; }
+    .secondary {
+      min-height: 42px;
+      padding: 9px 13px;
+      border: 1px solid #dcd8fb;
+      color: var(--purple-dark);
+      background: #fff;
+    }
+    .secondary:hover { background: var(--lavender); }
+    .shop-panel { margin: 0 0 18px; padding: 17px; border: 1px solid var(--line); border-radius: 16px; background: #fcfcff; }
+    .shop-panel h3 { margin: 0 0 5px; font-size: 1.08rem; }
+    .shop-panel > p { margin: 0 0 13px; color: var(--muted); font-size: .83rem; }
+    .shop-items { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+    .shop-item { padding: 12px 10px; border: 1px solid var(--line); border-radius: 13px; background: #fff; }
+    .shop-item p { margin: 0 0 8px; font-size: .85rem; font-weight: 750; }
+    .shop-item button { width: 100%; min-height: 37px; padding: 7px 8px; font-size: .78rem; }
+    .shop-feedback { min-height: 20px; margin: 10px 0 0 !important; font-weight: 700; }
+    .shop-feedback.error { color: var(--red); }
+    .shop-feedback.success { color: var(--green); }
     .settings { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
     .settings .field { margin: 0; }
     .settings label { font-size: .79rem; }
     .settings select { min-height: 44px; padding: 9px 11px; }
 
-    .score-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 9px; margin: 18px 0; }
+    .score-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin: 18px 0; }
     .stat {
       padding: 11px 8px;
       border: 1px solid #eeedf8;
@@ -196,11 +239,40 @@
       <p class="notice">This demo keeps your account on this device only. Don’t use a password you use anywhere else.</p>
     </section>
 
+    <section class="card hidden" id="pet-screen" aria-labelledby="pet-title">
+      <p class="eyebrow">A new friend!</p>
+      <h2 id="pet-title">Choose your pet</h2>
+      <p class="subtext">Pick a pet to care for. You can earn coins by solving math questions and spend them in the pet shop.</p>
+      <div class="pet-options" id="pet-options">
+        <button class="pet-choice" type="button" data-pet="cat" aria-pressed="false"><span class="pet-emoji" aria-hidden="true">🐱</span>Cat</button>
+        <button class="pet-choice" type="button" data-pet="dog" aria-pressed="false"><span class="pet-emoji" aria-hidden="true">🐶</span>Dog</button>
+        <button class="pet-choice" type="button" data-pet="rabbit" aria-pressed="false"><span class="pet-emoji" aria-hidden="true">🐰</span>Rabbit</button>
+        <button class="pet-choice" type="button" data-pet="turtle" aria-pressed="false"><span class="pet-emoji" aria-hidden="true">🐢</span>Turtle</button>
+      </div>
+      <p class="message" id="pet-message" role="status" aria-live="polite"></p>
+      <button class="primary full" id="choose-pet" type="button" disabled>Choose this pet</button>
+    </section>
+
     <section class="card hidden" id="game-screen" aria-label="Math game">
       <div class="game-top">
         <p class="welcome">Hi, <span id="player-name"></span>! Ready to play?</p>
         <button class="link-button signout" id="signout" type="button">Sign out</button>
       </div>
+
+      <div class="pet-panel">
+        <div class="pet-details">
+          <p class="pet-name" id="pet-name"></p>
+          <p class="pet-inventory" id="pet-inventory"></p>
+        </div>
+        <button class="secondary" id="shop-toggle" type="button" aria-expanded="false" aria-controls="shop-panel">🛍 Pet shop</button>
+      </div>
+
+      <section class="shop-panel hidden" id="shop-panel" aria-labelledby="shop-title">
+        <h3 id="shop-title">Pet shop</h3>
+        <p>Spend your coins on treats, toys, and cozy things for your pet.</p>
+        <div class="shop-items" id="shop-items"></div>
+        <p class="shop-feedback" id="shop-feedback" role="status" aria-live="polite"></p>
+      </section>
 
       <div class="settings">
         <div class="field">
@@ -213,6 +285,7 @@
             <option value="division">Division</option>
             <option value="fractions">Fractions</option>
             <option value="measurement">Measurement</option>
+            <option value="money">Money</option>
           </select>
         </div>
         <div class="field">
@@ -229,6 +302,8 @@
         <div class="stat"><strong id="score">0</strong><span>Points</span></div>
         <div class="stat"><strong id="streak">0</strong><span>Streak 🔥</span></div>
         <div class="stat"><strong id="best-score">0</strong><span>Best score</span></div>
+        <div class="stat"><strong id="coins">0</strong><span>Coins 🪙</span></div>
+        <div class="stat"><strong id="level">1 / 100</strong><span>Question</span></div>
       </div>
 
       <div class="question-box">
@@ -250,6 +325,7 @@
 
     const STORAGE_KEY = "numberNookAccounts";
     const authScreen = document.getElementById("auth-screen");
+    const petScreen = document.getElementById("pet-screen");
     const gameScreen = document.getElementById("game-screen");
     const authForm = document.getElementById("auth-form");
     const authMessage = document.getElementById("auth-message");
@@ -264,8 +340,24 @@
     const answerForm = document.getElementById("answer-form");
     const feedback = document.getElementById("feedback");
     const nextButton = document.getElementById("next-question");
+    const choosePetButton = document.getElementById("choose-pet");
+    const shopItemsElement = document.getElementById("shop-items");
+    const shopFeedback = document.getElementById("shop-feedback");
+    const pets = {
+      cat: { name: "Cat", emoji: "🐱" },
+      dog: { name: "Dog", emoji: "🐶" },
+      rabbit: { name: "Rabbit", emoji: "🐰" },
+      turtle: { name: "Turtle", emoji: "🐢" }
+    };
+    const shopItems = [
+      { id: "treat", name: "Crunchy treat 🦴", cost: 5 },
+      { id: "ball", name: "Bouncy ball ⚽", cost: 15 },
+      { id: "bed", name: "Cozy bed 🛏️", cost: 25 },
+      { id: "hat", name: "Party hat 🎩", cost: 20 }
+    ];
     let creatingAccount = false;
     let activeUsername = "";
+    let selectedPet = "";
     let score = 0;
     let streak = 0;
     let currentAnswer = 0;
@@ -354,7 +446,11 @@
             username,
             salt,
             passwordHash: await hashPassword(password, salt),
-            bestScore: 0
+            bestScore: 0,
+            coins: 0,
+            level: 1,
+            pet: "",
+            inventory: {}
           };
           saveAccounts(accounts);
         } else {
@@ -390,20 +486,136 @@
       authSwitch.textContent = "Create an account";
       passwordInput.autocomplete = "current-password";
       document.getElementById("player-name").textContent = account.username;
-      document.getElementById("best-score").textContent = String(account.bestScore || 0);
+      account.coins = Number.isInteger(account.coins) ? account.coins : 0;
+      account.level = Number.isInteger(account.level) && account.level >= 1 && account.level <= 100 ? account.level : 1;
+      account.inventory = account.inventory && typeof account.inventory === "object" ? account.inventory : {};
+      saveAccounts(accounts);
       score = 0;
       streak = 0;
-      updateStats();
       authScreen.classList.add("hidden");
+      if (!pets[account.pet]) {
+        selectedPet = "";
+        choosePetButton.disabled = true;
+        petScreen.classList.remove("hidden");
+        gameScreen.classList.add("hidden");
+        document.querySelectorAll(".pet-choice").forEach(button => button.setAttribute("aria-pressed", "false"));
+        return;
+      }
+      showGame(account);
+    }
+
+    function showGame(account) {
+      petScreen.classList.add("hidden");
       gameScreen.classList.remove("hidden");
+      document.getElementById("best-score").textContent = String(account.bestScore || 0);
+      updatePetPanel(account);
+      updateStats();
       newQuestion();
     }
 
+    document.querySelectorAll(".pet-choice").forEach(button => {
+      button.addEventListener("click", () => {
+        selectedPet = button.dataset.pet;
+        document.querySelectorAll(".pet-choice").forEach(choice => {
+          choice.setAttribute("aria-pressed", String(choice === button));
+        });
+        choosePetButton.disabled = false;
+        document.getElementById("pet-message").textContent = "";
+      });
+    });
+
+    choosePetButton.addEventListener("click", () => {
+      if (!pets[selectedPet]) return;
+      try {
+        const accounts = loadAccounts();
+        const account = accounts[activeUsername];
+        if (!account) throw new Error("Your account could not be found on this device.");
+        account.pet = selectedPet;
+        saveAccounts(accounts);
+        showGame(account);
+      } catch (error) {
+        const message = document.getElementById("pet-message");
+        message.textContent = error.message || "Could not save your pet. Please try again.";
+        message.className = "message error";
+      }
+    });
+
     document.getElementById("signout").addEventListener("click", () => {
       gameScreen.classList.add("hidden");
+      petScreen.classList.add("hidden");
       authScreen.classList.remove("hidden");
       authForm.reset();
       setAuthMessage("");
+    });
+
+    function updatePetPanel(account) {
+      const pet = pets[account.pet];
+      document.getElementById("pet-name").textContent = `${pet.emoji} Your ${pet.name}`;
+      const ownedItems = shopItems
+        .filter(item => Number(account.inventory[item.id]) > 0)
+        .map(item => `${item.name.split(" ")[0]} ×${account.inventory[item.id]}`);
+      document.getElementById("pet-inventory").textContent = ownedItems.length
+        ? `Has: ${ownedItems.join(", ")}`
+        : "No pet items yet — visit the shop!";
+    }
+
+    function renderShop() {
+      const account = loadAccounts()[activeUsername];
+      if (!account) throw new Error("Your account could not be found on this device.");
+      shopItemsElement.replaceChildren();
+      for (const item of shopItems) {
+        const card = document.createElement("article");
+        card.className = "shop-item";
+        const title = document.createElement("p");
+        title.textContent = `${item.name} · ${item.cost} coins`;
+        const owned = Number(account.inventory[item.id]) || 0;
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "secondary";
+        button.disabled = account.coins < item.cost;
+        button.textContent = owned ? `Buy more · Have ${owned}` : "Buy";
+        button.addEventListener("click", () => buyShopItem(item.id));
+        card.append(title, button);
+        shopItemsElement.append(card);
+      }
+    }
+
+    function buyShopItem(itemId) {
+      const item = shopItems.find(entry => entry.id === itemId);
+      if (!item) return;
+      try {
+        const accounts = loadAccounts();
+        const account = accounts[activeUsername];
+        if (!account) throw new Error("Your account could not be found on this device.");
+        if (account.coins < item.cost) {
+          shopFeedback.textContent = "Solve more questions to earn coins!";
+          shopFeedback.className = "shop-feedback error";
+          return;
+        }
+        account.coins -= item.cost;
+        account.inventory[item.id] = (Number(account.inventory[item.id]) || 0) + 1;
+        saveAccounts(accounts);
+        updateStats();
+        updatePetPanel(account);
+        shopFeedback.textContent = `You bought ${item.name.split(" ")[0]} for your ${pets[account.pet].name}!`;
+        shopFeedback.className = "shop-feedback success";
+        renderShop();
+      } catch (error) {
+        shopFeedback.textContent = error.message || "Could not buy that item. Please try again.";
+        shopFeedback.className = "shop-feedback error";
+      }
+    }
+
+    document.getElementById("shop-toggle").addEventListener("click", event => {
+      const shopPanel = document.getElementById("shop-panel");
+      const isOpening = shopPanel.classList.contains("hidden");
+      shopPanel.classList.toggle("hidden", !isOpening);
+      event.currentTarget.setAttribute("aria-expanded", String(isOpening));
+      if (isOpening) {
+        shopFeedback.textContent = "";
+        shopFeedback.className = "shop-feedback";
+        renderShop();
+      }
     });
 
     function randomInt(min, max) {
@@ -420,13 +632,36 @@
       const difficulty = document.getElementById("difficulty").value;
       const max = difficulty === "easy" ? 10 : difficulty === "medium" ? 25 : 100;
       const operation = selected === "mixed"
-        ? ["addition", "subtraction", "multiplication", "division", "fractions", "measurement"][randomInt(0, 5)]
+        ? ["addition", "subtraction", "multiplication", "division", "fractions", "measurement", "money"][randomInt(0, 6)]
         : selected;
       let left;
       let right;
       let symbol;
 
-      if (operation === "measurement") {
+      if (operation === "money") {
+        const maxDollars = difficulty === "easy" ? 10 : difficulty === "medium" ? 50 : 100;
+        const questionType = randomInt(0, 2);
+        if (questionType === 0) {
+          const firstCents = randomInt(1, maxDollars * 100);
+          const secondCents = randomInt(1, maxDollars * 100);
+          currentAnswer = (firstCents + secondCents) / 100;
+          currentAnswerDisplay = `$${currentAnswer.toFixed(2)}`;
+          document.getElementById("question").textContent =
+            `$${(firstCents / 100).toFixed(2)} + $${(secondCents / 100).toFixed(2)} = ? (dollars)`;
+        } else if (questionType === 1) {
+          const paidCents = randomInt(2, maxDollars) * 100;
+          const priceCents = randomInt(1, paidCents - 1);
+          currentAnswer = (paidCents - priceCents) / 100;
+          currentAnswerDisplay = `$${currentAnswer.toFixed(2)}`;
+          document.getElementById("question").textContent =
+            `Pay $${(paidCents / 100).toFixed(2)} for a $${(priceCents / 100).toFixed(2)} item. Change? (dollars)`;
+        } else {
+          const dollars = randomInt(1, maxDollars);
+          currentAnswer = dollars * 100;
+          currentAnswerDisplay = `${currentAnswer} cents`;
+          document.getElementById("question").textContent = `How many cents are in $${dollars}.00?`;
+        }
+      } else if (operation === "measurement") {
         const conversions = [
           { larger: "m", smaller: "cm", factor: 100 },
           { larger: "cm", smaller: "mm", factor: 10 },
@@ -483,7 +718,7 @@
         symbol = "÷";
       }
 
-      if (operation !== "fractions" && operation !== "measurement") {
+      if (operation !== "fractions" && operation !== "measurement" && operation !== "money") {
         currentAnswerDisplay = String(currentAnswer);
         document.getElementById("question").textContent = `${left} ${symbol} ${right} = ?`;
       }
@@ -508,8 +743,12 @@
     }
 
     function updateStats() {
+      const account = loadAccounts()[activeUsername];
       document.getElementById("score").textContent = String(score);
       document.getElementById("streak").textContent = String(streak);
+      document.getElementById("coins").textContent = String(account.coins);
+      document.getElementById("level").textContent = `${account.level} / 100`;
+      document.getElementById("best-score").textContent = String(account.bestScore || 0);
     }
 
     answerForm.addEventListener("submit", event => {
@@ -533,10 +772,13 @@
         try {
           const accounts = loadAccounts();
           const account = accounts[activeUsername];
-          if (account && score > (account.bestScore || 0)) {
-            account.bestScore = score;
+          if (account) {
+            account.coins += 5;
+            if (score > (account.bestScore || 0)) account.bestScore = score;
             saveAccounts(accounts);
-            document.getElementById("best-score").textContent = String(score);
+            updatePetPanel(account);
+            const shopPanel = document.getElementById("shop-panel");
+            if (!shopPanel.classList.contains("hidden")) renderShop();
           }
         } catch (error) {
           feedback.textContent += " Your score couldn’t be saved.";
@@ -548,11 +790,32 @@
         feedback.className = "feedback try-again";
       }
       updateStats();
+      const account = loadAccounts()[activeUsername];
+      nextButton.textContent = account.level === 100 ? "Finish 100 questions & play again →" : "Next question →";
       nextButton.classList.remove("hidden");
       nextButton.focus();
     });
 
-    nextButton.addEventListener("click", newQuestion);
+    nextButton.addEventListener("click", () => {
+      try {
+        const accounts = loadAccounts();
+        const account = accounts[activeUsername];
+        if (!account) throw new Error("Your account could not be found on this device.");
+        if (account.level === 100) {
+          account.level = 1;
+          score = 0;
+          streak = 0;
+        } else {
+          account.level += 1;
+        }
+        saveAccounts(accounts);
+        updateStats();
+        newQuestion();
+      } catch (error) {
+        feedback.textContent = error.message || "Could not save your progress. Please try again.";
+        feedback.className = "feedback try-again";
+      }
+    });
     document.getElementById("operation").addEventListener("change", newQuestion);
     document.getElementById("difficulty").addEventListener("change", newQuestion);
   </script>
